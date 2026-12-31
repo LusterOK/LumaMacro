@@ -7,7 +7,7 @@ Lightweight Geometry Dash macro recorder/player for **GD 2.2081** and **Geode SD
 | Key | Action |
 | --- | --- |
 | F10 | Open / close the ImGui control panel |
-| F6 | Start recording from the beginning; press again to save |
+| F6 | Start recording from the beginning; press again to save to `last.luma` |
 | F7 | Toggle persistent playback |
 | F8 | Stop recording or disable playback |
 | F9 | Reload `last.luma` |
@@ -16,25 +16,34 @@ All keybinds can be changed in Geode's mod settings.
 
 ## ImGui panel
 
-The in-game panel provides recording, playback, stop, load and save controls. The last saved `last.luma` is loaded automatically when the mod starts.
+The in-game panel provides recording, playback, stop, quick-slot, and named macro controls. The last saved `last.luma` is loaded automatically when the mod starts.
 
 Playback follows GucciBot's persistent Play-mode principle: the mode remains enabled after the final event. It waits for the next attempt/reset, then replays the macro from frame zero. It stays armed until you turn it off with F7, F8 or the panel's Disable playback button.
 
 Starting a recording or enabling playback resets the current attempt first, so recorded event frames and playback start from the beginning of the level.
 
-## Macro storage
+## Separate macro files
 
-Macros are stored at the mod save directory under:
+Open the panel with F10. In **Saved Macros**, enter a name and choose **Save as new macro** to create an independent file. Select any entry in the list and press **Load selected** to use that macro. Existing names require overwrite confirmation. Use **Refresh list** after manually copying files into the folder.
 
-```text
-macros/last.luma
-```
-
-On Windows, the default location is:
+Each macro is stored separately in:
 
 ```text
-%LOCALAPPDATA%/GeometryDash/geode/mods/lusterok.lumamacro/macros/last.luma
+%LOCALAPPDATA%/GeometryDash/geode/mods/lusterok.lumamacro/macros/
 ```
+
+For example:
+
+```text
+last.luma
+practice.luma
+wave.luma
+ship.luma
+```
+
+F6/F8 and F9 continue to use the quick slot `last.luma`; named macros do not overwrite it unless you explicitly save them with the name `last`.
+
+## Macro format
 
 The `.luma` format is plain text:
 
@@ -66,4 +75,4 @@ cmake --build build --config RelWithDebInfo
 
 ## Status
 
-Experimental prototype. The ImGui panel and persistent retry playback are implemented, but the mod still needs in-game testing for frame accuracy, dual mode, checkpoints and edge cases.
+Experimental prototype. The ImGui panel, named macro storage and persistent retry playback are implemented, but the mod still needs in-game testing for frame accuracy, dual mode, checkpoints and edge cases.
