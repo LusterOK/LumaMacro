@@ -330,25 +330,25 @@ void drawWindow() {
         ImGui::TextUnformatted(path.c_str());
         ImGui::PopTextWrapPos();
         ImGui::TextDisabled("F6 Record  ·  F7 Playback  ·  F8 Stop  ·  F9 Reload  ·  F10 Menu");
+
+        if (ImGui::BeginPopupModal("Overwrite macro?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+            ImGui::Text("A macro named '%s' already exists.", g_overwriteName.c_str());
+            ImGui::TextUnformatted("Do you want to replace it?");
+            ImGui::Spacing();
+            if (ImGui::Button("Overwrite", ImVec2(120.0f, 32.0f))) {
+                saveNamedMacro(g_overwriteName);
+                g_overwriteName.clear();
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Cancel", ImVec2(120.0f, 32.0f))) {
+                g_overwriteName.clear();
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndPopup();
+        }
     }
     ImGui::End();
-
-    if (ImGui::BeginPopupModal("Overwrite macro?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-        ImGui::Text("A macro named '%s' already exists.", g_overwriteName.c_str());
-        ImGui::TextUnformatted("Do you want to replace it?");
-        ImGui::Spacing();
-        if (ImGui::Button("Overwrite", ImVec2(120.0f, 32.0f))) {
-            saveNamedMacro(g_overwriteName);
-            g_overwriteName.clear();
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::SameLine();
-        if (ImGui::Button("Cancel", ImVec2(120.0f, 32.0f))) {
-            g_overwriteName.clear();
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::EndPopup();
-    }
 
     ImGui::PopStyleColor(5);
     ImGui::PopStyleVar(3);
