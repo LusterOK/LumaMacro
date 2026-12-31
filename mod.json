@@ -1,29 +1,35 @@
 {
     "geode": "5.10.1",
-    "version": "v1.2.0",
+    "version": "v1.3.0",
     "gd": { "win": "2.2081" },
     "id": "lusterok.lumamacro",
     "name": "Luma Macro",
     "developer": "LusterOK",
-    "description": "Lightweight frame-synchronised macro recorder and player.",
+    "description": "Lightweight frame-synchronised macro recorder and persistent playback controller with an ImGui panel.",
     "repository": "https://github.com/LusterOK/LumaMacro",
     "tags": ["gameplay", "utility"],
     "settings": {
+        "menu": {
+            "name": "Open Luma Macro",
+            "description": "Show or hide the Luma Macro ImGui window.",
+            "type": "keybind",
+            "default": "F10"
+        },
         "record": {
             "name": "Record / Save",
-            "description": "Toggle macro recording and save the attempt.",
+            "description": "Start recording from the beginning or save the current attempt.",
             "type": "keybind",
             "default": "F6"
         },
         "play": {
-            "name": "Play Macro",
-            "description": "Play the loaded macro.",
+            "name": "Toggle Playback",
+            "description": "Keep playback enabled across retries until toggled off.",
             "type": "keybind",
             "default": "F7"
         },
         "stop": {
             "name": "Stop",
-            "description": "Stop recording or playback.",
+            "description": "Stop recording or disable playback.",
             "type": "keybind",
             "default": "F8"
         },

@@ -1,11 +1,10 @@
 #include "macro.hpp"
 
 #include <algorithm>
-#include <charconv>
-#include <fstream>
 #include <sstream>
 
 #include <Geode/modify/GJBaseGameLayer.hpp>
+#include <Geode/modify/PlayLayer.hpp>
 
 using namespace geode::prelude;
 
@@ -91,11 +90,16 @@ Engine& Engine::get() {
 
 bool Engine::beginRecording() {
     auto* pl = PlayLayer::get();
-    if (!pl || state() == State::Recording)
+    if (!pl || m_state == State::Recording)
         return false;
+
     stop();
+    // Start from a clean attempt so recorded frame numbers are relative to 0.
+    pl->resetLevel();
+
     m_macro.clear();
     m_nextEvent = 0;
+    m_playbackWaiting = false;
     m_state = State::Recording;
     return true;
 }
@@ -110,17 +114,43 @@ geode::Result<> Engine::finishRecording() {
 }
 
 bool Engine::beginPlayback() {
-    if (!PlayLayer::get() || m_macro.empty())
+    auto* pl = PlayLayer::get();
+    if (!pl || m_macro.empty() || m_state == State::Recording)
         return false;
+
     stop();
+    // The macro is frame-relative: restart before enabling it, never try to
+    // catch up by injecting all earlier events at the current position.
+    pl->resetLevel();
+
     m_nextEvent = 0;
+    m_playbackWaiting = false;
     m_state = State::Playing;
     return true;
 }
 
+void Engine::releaseHeldInputs() {
+    auto* layer = PlayLayer::get();
+    if (layer) {
+        bool const wasInjecting = m_injecting;
+        m_injecting = true;
+        for (std::size_t lane = 0; lane < m_heldButtons.size(); ++lane) {
+            if (!m_heldButtons[lane])
+                continue;
+            int const button = static_cast<int>(lane % 3) + 1;
+            bool const isPlayer1 = lane < 3;
+            layer->handleButton(false, button, isPlayer1);
+        }
+        m_injecting = wasInjecting;
+    }
+    m_heldButtons.fill(false);
+}
+
 void Engine::stop() {
+    releaseHeldInputs();
     m_state = State::Idle;
     m_nextEvent = 0;
+    m_playbackWaiting = false;
 }
 
 void Engine::record(int frame, int button, bool player2, bool down) {
@@ -135,24 +165,56 @@ void Engine::record(int frame, int button, bool player2, bool down) {
 }
 
 void Engine::playbackFrame(int frame, GJBaseGameLayer* layer) {
-    if (m_state != State::Playing || !layer || frame < 0)
+    if (m_state != State::Playing || !layer || frame < 0 || m_playbackWaiting)
         return;
+
     m_injecting = true;
     while (m_nextEvent < m_macro.events().size() &&
            m_macro.events()[m_nextEvent].frame <= static_cast<std::uint32_t>(frame)) {
         auto const& event = m_macro.events()[m_nextEvent++];
+        std::size_t const lane =
+            (event.player == Player::P2 ? 3u : 0u) + static_cast<std::size_t>(event.button - 1);
+        m_heldButtons[lane] = event.down;
+
         // handleButton's third parameter is isPlayer1 in GD 2.2081.
         layer->handleButton(event.down, event.button, event.player == Player::P1);
     }
     m_injecting = false;
+
+    // Do not turn Play mode off at the end. GucciBot's model keeps playback
+    // armed and waits for the next attempt/reset to replay from frame zero.
     if (m_nextEvent >= m_macro.events().size())
-        stop();
+        m_playbackWaiting = true;
 }
 
 void Engine::resetForAttempt() {
-    if (m_state == State::Recording && !m_macro.empty()) {
-        (void)finishRecording();
+    if (m_state == State::Recording) {
+        if (!m_macro.empty())
+            (void)finishRecording();
+        return;
     }
+
+    if (m_state == State::Playing) {
+        m_heldButtons.fill(false);
+        m_nextEvent = 0;
+        m_playbackWaiting = false;
+    }
+}
+
+void Engine::finishAttempt() {
+    if (m_state != State::Playing)
+        return;
+    releaseHeldInputs();
+    m_nextEvent = m_macro.events().size();
+    m_playbackWaiting = true;
+}
+
+void Engine::prepareForNextLevel() {
+    if (m_state != State::Playing)
+        return;
+    m_heldButtons.fill(false);
+    m_nextEvent = 0;
+    m_playbackWaiting = false;
 }
 
 } // namespace luma

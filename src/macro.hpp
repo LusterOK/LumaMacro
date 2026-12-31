@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Geode/Geode.hpp>
+#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <string>
@@ -50,15 +51,26 @@ public:
     void stop();
     void record(int frame, int button, bool player2, bool down);
     void playbackFrame(int frame, GJBaseGameLayer* layer);
+
+    // Called after GD resets an attempt. Playback stays enabled and starts
+    // the loaded macro again, just like GucciBot's persistent Play mode.
     void resetForAttempt();
+    void finishAttempt();
+    void prepareForNextLevel();
 
     bool isInjecting() const { return m_injecting; }
+    bool playbackWaiting() const { return m_playbackWaiting; }
+    std::size_t playbackIndex() const { return m_nextEvent; }
 
 private:
+    void releaseHeldInputs();
+
     State m_state = State::Idle;
     Macro m_macro;
     std::size_t m_nextEvent = 0;
+    std::array<bool, 6> m_heldButtons{};
     bool m_injecting = false;
+    bool m_playbackWaiting = false;
 };
 
 std::filesystem::path macroPath();
