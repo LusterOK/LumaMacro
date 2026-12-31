@@ -1,13 +1,37 @@
 {
-  "geode": "5.10.1",
-  "version": "v1.2.0",
-  "gd": {
-    "win": "2.2081"
-  },
-  "id": "lusterok.lumamacro",
-  "name": "Luma Macro",
-  "developer": "LusterOK",
-  "description": "Lightweight frame-synchronised macro recorder and player.",
-  "repository": "https://github.com/LusterOK/LumaMacro",
-  "tags": ["gameplay", "utility"]
+    "geode": "5.10.1",
+    "version": "v1.2.0",
+    "gd": { "win": "2.2081" },
+    "id": "lusterok.lumamacro",
+    "name": "Luma Macro",
+    "developer": "LusterOK",
+    "description": "Lightweight frame-synchronised macro recorder and player.",
+    "repository": "https://github.com/LusterOK/LumaMacro",
+    "tags": ["gameplay", "utility"],
+    "settings": {
+        "record": {
+            "name": "Record / Save",
+            "description": "Toggle macro recording and save the attempt.",
+            "type": "keybind",
+            "default": "F6"
+        },
+        "play": {
+            "name": "Play Macro",
+            "description": "Play the loaded macro.",
+            "type": "keybind",
+            "default": "F7"
+        },
+        "stop": {
+            "name": "Stop",
+            "description": "Stop recording or playback.",
+            "type": "keybind",
+            "default": "F8"
+        },
+        "reload": {
+            "name": "Reload Macro",
+            "description": "Load last.luma from the mod save directory.",
+            "type": "keybind",
+            "default": "F9"
+        }
+    }
 }
