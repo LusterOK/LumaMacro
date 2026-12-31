@@ -28,7 +28,7 @@ void onRecord(Keybind const&, bool down, bool repeat, double) {
         if (result.isOk())
             notify("Luma: macro saved", NotificationIcon::Success);
         else
-            notify("Luma: " + result.unwrapErr().message(), NotificationIcon::Warning);
+            notify("Luma: " + result.unwrapErr(), NotificationIcon::Warning);
     } else if (engine.beginRecording()) {
         notify("Luma: recording started", NotificationIcon::Success);
     } else {
