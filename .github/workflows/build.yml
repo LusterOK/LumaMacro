@@ -6,21 +6,25 @@ on:
     paths:
       - 'mod.json'
       - 'CMakeLists.txt'
+      - '*.cmake'
       - 'src/**'
       - 'include/**'
       - 'resources/**'
       - 'cmake/**'
       - '.gitmodules'
+      - '.github/workflows/**'
   pull_request:
     branches: [main]
     paths:
       - 'mod.json'
       - 'CMakeLists.txt'
+      - '*.cmake'
       - 'src/**'
       - 'include/**'
       - 'resources/**'
       - 'cmake/**'
       - '.gitmodules'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
