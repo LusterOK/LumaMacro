@@ -1,6 +1,6 @@
 # Luma Macro
 
-Lightweight Geometry Dash macro recorder/player for **GD 2.2081** and **Geode SDK 5.10.1**.
+Lightweight Geometry Dash macro recorder/player for **GD 2.2081** and **Geode SDK 5.10.1**. Created for joke, vibecoded with ChatGPT.
 
 ## Current prototype
 
