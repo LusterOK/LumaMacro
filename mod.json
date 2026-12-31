@@ -1,0 +1,13 @@
+{
+  "geode": "5.10.1",
+  "version": "v1.2.0",
+  "gd": {
+    "win": "2.2081"
+  },
+  "id": "lusterok.lumamacro",
+  "name": "Luma Macro",
+  "developer": "LusterOK",
+  "description": "Lightweight frame-synchronised macro recorder and player.",
+  "repository": "https://github.com/LusterOK/LumaMacro",
+  "tags": ["gameplay", "utility"]
+}
