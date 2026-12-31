@@ -1,40 +1,42 @@
 # Luma Macro
 
-Lightweight Geometry Dash macro recorder/player for **GD 2.2081** and **Geode SDK 5.10.1**. Created for joke, vibecoded with ChatGPT.
+Lightweight Geometry Dash macro recorder/player for **GD 2.2081** and **Geode SDK 5.10.1**.
 
-## Current prototype
-
-- Frame-synchronised input playback via `GJBaseGameLayer::processCommands`.
-- Captures button down/up events via `GJBaseGameLayer::handleButton`.
-- P1/P2 event field.
-- Own plain-text `.luma` format.
-- Hotkeys configurable in Geode settings.
-
-## Hotkeys
+## Controls
 
 | Key | Action |
 | --- | --- |
-| F6 | Start recording; press again to save |
-| F7 | Play the currently loaded macro |
-| F8 | Stop |
+| F10 | Open / close the ImGui control panel |
+| F6 | Start recording from the beginning; press again to save |
+| F7 | Toggle persistent playback |
+| F8 | Stop recording or disable playback |
 | F9 | Reload `last.luma` |
 
-Macros are stored at the mod save directory under `macros/last.luma`.
+All keybinds can be changed in Geode's mod settings.
 
-## Build
+## ImGui panel
 
-The GitHub Actions workflow builds the Windows Geode package for GD 2.2081. Open **Actions → Build Luma Macro** and download the `LumaMacro-Windows` artifact after a successful run.
+The in-game panel provides recording, playback, stop, load and save controls. The last saved `last.luma` is loaded automatically when the mod starts.
 
-Local build requires Geode SDK 5.10.1 and the Windows C++ toolchain:
+Playback follows GucciBot's persistent Play-mode principle: the mode remains enabled after the final event. It waits for the next attempt/reset, then replays the macro from frame zero. It stays armed until you turn it off with F7, F8 or the panel's Disable playback button.
 
-```powershell
-geode sdk install
-geode sdk install-binaries
-cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build build --config RelWithDebInfo
+Starting a recording or enabling playback resets the current attempt first, so recorded event frames and playback start from the beginning of the level.
+
+## Macro storage
+
+Macros are stored at the mod save directory under:
+
+```text
+macros/last.luma
 ```
 
-## Format example
+On Windows, the default location is:
+
+```text
+%LOCALAPPDATA%/GeometryDash/geode/mods/lusterok.lumamacro/macros/last.luma
+```
+
+The `.luma` format is plain text:
 
 ```text
 LUMA 1
@@ -47,6 +49,21 @@ EVENTS 3
 
 Event rows are `frame player action button`. Player is `P1` or `P2`; action is `DOWN` or `UP`.
 
+## Build
+
+GitHub Actions builds the Windows Geode package for GD 2.2081. Open **Actions → Build Luma Macro** and download the `LumaMacro-Windows` artifact after a successful run.
+
+The workflow only runs for code, build configuration, mod metadata or workflow changes. README and documentation-only commits do not trigger a build.
+
+Local build requires Geode SDK 5.10.1 and the Windows C++ toolchain:
+
+```powershell
+geode sdk install
+geode sdk install-binaries
+cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build --config RelWithDebInfo
+```
+
 ## Status
 
-Early prototype. Treat builds as experimental until tested in Geometry Dash 2.2081. Full practice-mode/dual-mode correctness and checkpoint handling are not yet implemented.
+Experimental prototype. The ImGui panel and persistent retry playback are implemented, but the mod still needs in-game testing for frame accuracy, dual mode, checkpoints and edge cases.
